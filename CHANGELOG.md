@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.7.11](https://github.com/meysam81/kustomizations/compare/v2.7.10...v2.7.11) (2026-12-09)
+
+
+### Build & Dependencies
+
+* **deps:** update github actions ([#126](https://github.com/meysam81/kustomizations/issues/126)) ([5f2206e](https://github.com/meysam81/kustomizations/commit/5f2206e627ecbb105aabf00d2cb7517450a3a233))
+* **deps:** update oryd/oathkeeper docker tag to v26 ([#104](https://github.com/meysam81/kustomizations/issues/104)) ([5ab3d69](https://github.com/meysam81/kustomizations/commit/5ab3d69bd3ebb8f4277eb8b8a3330d1ac4c208a2))
+* **deps:** update pre-commit hooks ([#124](https://github.com/meysam81/kustomizations/issues/124)) ([2754e1b](https://github.com/meysam81/kustomizations/commit/2754e1bec45ad7ad0e771a405f8f8b09bb0edebe))
+* **deps:** update toniblyx/prowler docker tag to v5.52.0 ([#79](https://github.com/meysam81/kustomizations/issues/79)) ([087e5bd](https://github.com/meysam81/kustomizations/commit/087e5bd1685013a99fa65c6c834e1271b10ca454))
+
+
+### Chores
+
+* **pre-commit:** freeze hooks to commit SHAs ([#121](https://github.com/meysam81/kustomizations/issues/121)) ([4ce3d4c](https://github.com/meysam81/kustomizations/commit/4ce3d4ce75a36ec89c0cefb999c55699d96dc223))
+* **renovate:** take the 3-day digest wait from the shared preset ([#122](https://github.com/meysam81/kustomizations/issues/122)) ([92f79dc](https://github.com/meysam81/kustomizations/commit/92f79dc92cfba7bb3d395b0e1dacedb00fbc393b))
+
+
+### Documentation
+
+* rewrite the README around an index of the bases, and add CONTRIBUTING and SECURITY ([#131](https://github.com/meysam81/kustomizations/issues/131)) ([00366dc](https://github.com/meysam81/kustomizations/commit/00366dcc709f786079eeba4db8555cd3d969ec98))
+
 ## [2.7.10](https://github.com/meysam81/kustomizations/compare/v2.7.9...v2.7.10) (2026-11-09)
 
 
