@@ -1,66 +1,136 @@
-# Kustomizations
+<h1 align="center">kustomizations</h1>
 
-[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://developer.mend.io/github/meysam81/kustomizations)
-[![GitHub issues](https://img.shields.io/github/issues/meysam81/kustomizations)](https://github.com/meysam81/kustomizations/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/meysam81/kustomizations)](https://github.com/meysam81/kustomizations/pulls)
-[![GitHub](https://img.shields.io/github/license/meysam81/kustomizations)](https://github.com/meysam81/kustomizations/blob/main/LICENSE)
-[![GitHub last commit](https://img.shields.io/github/last-commit/meysam81/kustomizations)](https://github.com/meysam81/kustomizations/commits/main)
-[![GitHub language count](https://img.shields.io/github/languages/count/meysam81/kustomizations)](https://github.com/meysam81/kustomizations)
+<p align="center">
+  <strong>Plain Kubernetes manifests for applications whose Helm charts do not expose what you need, as Kustomize bases you patch instead of templating around the chart. Renovate opens the pull requests that update the pinned images.</strong>
+</p>
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+<p align="center">
+  <a href="https://github.com/meysam81/kustomizations/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/meysam81/kustomizations/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white&style=flat-square"></a>
+  <a href="https://github.com/meysam81/kustomizations/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/meysam81/kustomizations?label=release&logo=github&style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/meysam81/kustomizations?style=flat-square"></a>
+  <a href="https://developer.mend.io/github/meysam81/kustomizations"><img alt="Renovate" src="https://img.shields.io/badge/renovate-enabled-1f8b4c?logo=renovatebot&logoColor=white&style=flat-square"></a>
+  <br>
+  <a href="#use-it-as-an-oci-artifact"><img alt="OCI artifact on ghcr.io" src="https://img.shields.io/badge/OCI%20artifact-ghcr.io-2496ED?logo=kubernetes&logoColor=white&style=flat-square"></a>
+  <a href="#verify-the-artifact"><img alt="Artifacts signed with cosign" src="https://img.shields.io/badge/signed-cosign-5b3cc4?logo=sigstore&logoColor=white&style=flat-square"></a>
+</p>
 
-- [Kustomizations](#kustomizations)
-  - [Intro](#intro)
-  - [Usage](#usage)
-  - [OCI Registry](#oci-registry)
-    - [FluxCD](#fluxcd)
-    - [ArgoCD](#argocd)
-  - [FAQ?](#faq)
-    - [Why not use Helm?](#why-not-use-helm)
-  - [Philosophy](#philosophy)
-  - [Contribute](#contribute)
-  - [License](#license)
+A Helm chart only lets you change what its author thought to expose. When you need a volume, an
+environment variable from a secret store, or some other field the chart has no value for, you end
+up templating around the chart. Here each application is a set of plain manifests wrapped in a
+Kustomize base, so the same change is one patch in your own `kustomization.yml`.
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+Build one straight from this repository. It needs [kustomize](https://kustomize.io) and `git`:
 
-## Intro
-
-This repository holds the Kustomization for some of the well-known applications
-to be deployed in a Kubernetes cluster.
-
-The reason for this repository is the inflexibility and lack of expressiveness
-I have personally found the official Helm charts to have. This repository
-tackles that by providing a YAML-based configuration that can easily be
-modified as required.
-
-## Usage
-
-If you're interested to use any of these applications, you can refer to the
-`test` directory in each app to see a real-world example.
-
-Make sure to modify the `ref` as of the latest tag of the GitHub repository to
-ensure consistency and reproducibility.
-
-For your reference, here's a quickstart:
-
-```yaml
-# kustomization.yml
-
-resources:
-  - https://github.com/meysam81/kustomizations//oathkeeper/overlays/vm?ref=v1.3.1&timeout=5m
+```sh
+kustomize build 'https://github.com/meysam81/kustomizations//echo-server/overlays/default?ref=v<version>'
 ```
 
-## OCI Registry
+Shortened to the kind and name of each object it renders:
 
-This repository comes with an officially supported OCI registry. For usage with
-FluxCD, you can use the following snippet:
+```text
+kind: ServiceAccount
+  name: echo-server
+kind: ConfigMap
+  name: echo-server-6thkffdbt8
+kind: Service
+  name: echo-server
+kind: Deployment
+  name: echo-server
+```
 
-### FluxCD
+## Use a base
+
+Put the base in `resources` of your own `kustomization.yml`, then change what you need. This one
+moves the echo server to its own namespace and adds an environment variable from a secret:
 
 ```yaml
----
-apiVersion: source.toolkit.fluxcd.io/v1beta2
+resources:
+  - https://github.com/meysam81/kustomizations//echo-server/overlays/default?ref=v<version>&timeout=5m
+
+namespace: demo
+
+patches:
+  - target:
+      kind: Deployment
+      name: echo-server
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: token
+```
+
+Replace `v<version>` with a [release tag](https://github.com/meysam81/kustomizations/releases) so
+your build does not change under you. `kustomize build .` renders the result.
+
+- Point at an `overlays/<name>` directory where the application has one. The overlay pins the image
+  (`newTag: <tag>@sha256:<digest>`) and sets a namespace; the `base` directory underneath has no
+  image tag. Override either in your own `kustomization.yml` with `images:` and `namespace:`.
+- The `vm` overlays add a `VMServiceScrape` for the VictoriaMetrics operator, so they need its
+  CRDs.
+- An application's own config file is a ConfigMap in the base. Replace or merge it with
+  `configMapGenerator` and `behavior: replace` or `behavior: merge`.
+- There is no values file. Anything a base does not expose is a patch you write.
+- Most application directories have their own README with an example. The `ref=` values in those
+  examples are older tags: use a current one.
+
+## What is in here
+
+Each name links to the directory. "Overlays" lists the subdirectories of `overlays/` you can point
+at; a directory with none is the base itself.
+
+### Ory identity stack
+
+| Directory                                                   | What it deploys                                                                                                                | Overlays        |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| [`hydra`](hydra/)                                           | Ory Hydra, the OAuth 2.0 and OpenID Connect server, with public and admin Services.                                            | `default`, `vm` |
+| [`hydra-maester`](hydra-maester/)                           | The Hydra Maester controller, with its OAuth2Client CRD and RBAC.                                                              | `default`       |
+| [`kratos`](kratos/)                                         | Ory Kratos (distroless image), with public, admin and courier Services.                                                        | `default`, `vm` |
+| [`kratos-admin-ui`](kratos-admin-ui/)                       | [ory-admin-ui](https://github.com/licenseware/ory-admin-ui), an admin panel for Kratos.                                        | `default`       |
+| [`kratos-selfservice-ui-node`](kratos-selfservice-ui-node/) | Ory's Node.js self-service UI for Kratos.                                                                                      | `default`       |
+| [`kratos-allowlist`](kratos-allowlist/)                     | [kratos-allowlist](https://github.com/meysam81/kratos-allowlist), a Kratos webhook that limits registration to listed domains. | `vm`            |
+| [`oathkeeper`](oathkeeper/)                                 | Ory Oathkeeper, the identity and access proxy, with API, proxy and metrics Services.                                           | `default`, `vm` |
+| [`oathkeeper-maester`](oathkeeper-maester/)                 | The Oathkeeper Maester controller and its Rule CRD. Creates an empty `oathkeeper-rules` ConfigMap if there is none.            | `default`, `vm` |
+
+### Cluster add-ons
+
+| Directory                                                             | What it deploys                                                                                                                                                   | Overlays  |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| [`amazon-eks-pod-identity-webhook`](amazon-eks-pod-identity-webhook/) | The Amazon EKS Pod Identity Webhook, in `kube-system`. Needs cert-manager: it creates a self-signed ClusterIssuer and the webhook's Certificate.                  | `default` |
+| [`flux2-monitoring`](flux2-monitoring/)                               | A PodMonitor for the Flux controllers and three Grafana dashboards (cluster, control plane, logs), in `monitoring`. Needs the PodMonitor CRD.                     | none      |
+| [`prowler`](prowler/)                                                 | The Prowler dashboard and a daily CronJob that scans the cluster, then restarts the dashboard. It mounts a PersistentVolumeClaim named `prowler` that you create. | `default` |
+
+### Applications and tools
+
+| Directory                                   | What it deploys                                                                                                                                           | Overlays  |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| [`odoo`](odoo/)                             | Odoo, with web and live-chat Services. The overlay sets no image tag: set one with `images:`.                                                             | `default` |
+| [`redis-commander`](redis-commander/)       | [Redis Commander](https://github.com/joeferner/redis-commander), a web UI for Redis.                                                                      | `default` |
+| [`listings-directory`](listings-directory/) | [listings-directory](https://github.com/meysam81/listings-directory), one static page of links to your internal tools, per environment, from a JSON file. | `default` |
+| [`default-backend`](default-backend/)       | [default-backend](https://github.com/meysam81/default-backend), a one-page HTML default backend for a load balancer or ingress.                           | `default` |
+| [`echo-server`](echo-server/)               | [echo-server](https://github.com/developer-friendly/echo-server), which answers with the payload of the request.                                          | `default` |
+| [`ealenn-echo-server`](ealenn-echo-server/) | The `ealen/echo-server` image, a second echo server, configured through environment variables.                                                            | `default` |
+
+## Use it as an OCI artifact
+
+Releases from v1.4.6 on are also published as one OCI artifact,
+`ghcr.io/meysam81/kustomizations:v<version>`, holding the whole repository tree. Pull it to look
+inside:
+
+```sh
+flux pull artifact oci://ghcr.io/meysam81/kustomizations:v<version> --output ./kustomizations
+```
+
+To have Flux reconcile a base from it, point an `OCIRepository` at the artifact and a Flux
+`Kustomization` at a path inside it. This checks the cosign signature before using the artifact
+(see [Verify the artifact](#verify-the-artifact)):
+
+```yaml
+apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: kustomizations
@@ -68,13 +138,13 @@ metadata:
 spec:
   interval: 12h
   ref:
-    semver: '>=0.1.0'
+    tag: v<version>
   url: oci://ghcr.io/meysam81/kustomizations
   verify:
     provider: cosign
     matchOIDCIdentity:
-      - issuer: "^https://token.actions.githubusercontent.com$"
-        subject: "^https://github.com/meysam81/kustomizations.*$"
+      - issuer: ^https://token.actions.githubusercontent.com$
+        subject: ^https://github.com/meysam81/kustomizations/.github/workflows/ci.yml@refs/heads/main$
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -85,69 +155,65 @@ spec:
   interval: 1h
   path: ./echo-server/overlays/default
   prune: true
-  retryInterval: 2m
   sourceRef:
     kind: OCIRepository
     name: kustomizations
   targetNamespace: default
-  timeout: 5m
   wait: true
 ```
 
-### ArgoCD
+The artifact is a Flux artifact, not a Helm chart: tools that read an OCI registry as a Helm
+repository cannot use it.
 
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: meysam81-kustomizations-repository
-  namespace: argocd
-  labels:
-    argocd.argoproj.io/secret-type: repository
-stringData:
-  project: default
-  url: ghcr.io/meysam81/kustomizations
-  type: helm
-  enableOCI: "true"
+### Verify the artifact
+
+Release artifacts are signed with
+[cosign](https://docs.sigstore.dev/cosign/system_config/installation/), without a long-lived key,
+by this repository's `ci` workflow:
+
+```sh
+cosign verify ghcr.io/meysam81/kustomizations:v<version> \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity https://github.com/meysam81/kustomizations/.github/workflows/ci.yml@refs/heads/main
 ```
 
-## FAQ?
+## Versions and tags
 
-### Why not use Helm?
+The whole repository has one version. release-please reads the conventional commits on `main` and
+opens a release pull request; merging it tags `v<version>` and creates the GitHub release. A tag
+does not mean one application changed: the [changelog](CHANGELOG.md) says what did. Each release
+publishes the single artifact above, with every application under its own directory.
 
-I have seen many issues with the officially supported Helm chart of the provided
-applications in this repository.
+The registry has other tags too. A push to `main` publishes the tree under the numeric CI run ID and
+moves `latest` to it, so `latest` is the newest build of `main`, not the newest release. Pin a
+`v<version>` tag, as in the examples.
 
-To name a few, inability to modify volumes and environment variables when
-using third party services such as external-secrets operator is a real deal
-breaker when it comes to production deployment.
+## Why Kustomize and not Helm
 
-With the Kustomizations you see in this repo, that is just one patch away from
-manifestation.
+I have found the official Helm charts of these applications inflexible and short on expressiveness.
+One example is production use with an external secrets operator: not being able to change volumes
+and environment variables is a deal breaker, and with a base it is one patch. I
+prefer Kustomize because it is part of Kubernetes itself and because of how far its patches go. I
+still use most of the upstream Helm charts day to day; these bases are for the applications where
+the chart gets in the way.
 
-## Philosophy
+## Staying up to date
 
-I believe Kustomization is way better than the templating language of Helm.
-Although I respect the people maintaining the upstream charts, and regardless
-of the fact that I also use most of the Helm charts in my day-to-day work, I
-prefer Kustomization because of its expressiveness and flexibility.
+Renovate watches the image tags in the overlays and opens pull requests that update the tag and its
+digest. New versions reach you in a release, so the newest upstream version can be ahead of the
+newest tag here.
 
-In my opinion, being the first-class citizen in the Kubernetes ecosystem makes
-Kustomization is a superior choice for deploying applications.
+## Contributing and security
 
-Additionally, modifying the upstream Helm charts, if not done right by the
-maintainer, can leave the end-user in a big hassle, e.g., when trying to mount
-secrets from External Secrets!
-
-Kustomization, however, has it all. There is nothing you can't do when
-deploying apps with Kustomization stack and with its powerful patch
-functionality.
-
-## Contribute
-
-Feel free to open a PR or an issue in case you want anything specific added.
+Bug reports and fixes are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) covers the layout, the checks
+and how releases happen. Please report vulnerabilities privately, as [SECURITY.md](SECURITY.md)
+describes.
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the
-[LICENSE](LICENSE) file for details.
+[Apache-2.0](LICENSE).
+
+---
+
+If a base saved you from fighting a Helm chart, a [star](https://github.com/meysam81/kustomizations)
+helps other people find it.
