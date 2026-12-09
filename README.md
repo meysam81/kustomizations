@@ -194,8 +194,8 @@ I have found the official Helm charts of these applications inflexible and short
 One example is production use with an external secrets operator: not being able to change volumes
 and environment variables is a deal breaker, and with a base it is one patch. I
 prefer Kustomize because it is part of Kubernetes itself and because of how far its patches go. I
-still use most of the upstream Helm charts day to day; these bases are for the applications where
-the chart gets in the way.
+respect the people maintaining the upstream charts and still use most of those charts day to day;
+these bases are for the applications where the chart gets in the way.
 
 ## Staying up to date
 
