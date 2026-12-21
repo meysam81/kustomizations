@@ -20,7 +20,7 @@ resources:
 
 images:
   - name: toniblyx/prowler
-    newTag: 5.52.0@sha256:1d3e989a48ef5d7b41def7c17a1828dc4d9d7b6302e479ce854e473fc0ed8d7f
+    newTag: 5.54.0@sha256:33862a34842c21148baf27eb8c011df5af1c2c905417548c386cf5d3a3d25256
   - name: ghcr.io/licenseware/kubectl
     newTag: v1.35.3@sha256:9ac85c669711f22ee2b784adb23b82ffd029497458cce814026774fe5fafa793
 
