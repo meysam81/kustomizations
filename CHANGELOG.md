@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.7.11](https://github.com/meysam81/kustomizations/compare/v2.7.10...v2.7.11) (2026-12-25)
+
+
+### Build & Dependencies
+
+* **deps:** update github actions ([#126](https://github.com/meysam81/kustomizations/issues/126)) ([5f2206e](https://github.com/meysam81/kustomizations/commit/5f2206e627ecbb105aabf00d2cb7517450a3a233))
+* **deps:** update github actions ([#132](https://github.com/meysam81/kustomizations/issues/132)) ([62177ce](https://github.com/meysam81/kustomizations/commit/62177ce9a9e87064457cb8323b201423e040f61b))
+* **deps:** update listings-directory to v1.3.4 ([#135](https://github.com/meysam81/kustomizations/issues/135)) ([088ace1](https://github.com/meysam81/kustomizations/commit/088ace1de894015a0b8c07c6d399d55c6817d45b))
+* **deps:** update non-major dependencies ([#130](https://github.com/meysam81/kustomizations/issues/130)) ([3f631aa](https://github.com/meysam81/kustomizations/commit/3f631aa6f38110006d347e232700b0822ce5dc21))
+* **deps:** update oryd/oathkeeper docker tag to v26 ([#104](https://github.com/meysam81/kustomizations/issues/104)) ([5ab3d69](https://github.com/meysam81/kustomizations/commit/5ab3d69bd3ebb8f4277eb8b8a3330d1ac4c208a2))
+* **deps:** update pre-commit hook @commitlint/config-conventional to v21.3.0 ([#133](https://github.com/meysam81/kustomizations/issues/133)) ([b30893a](https://github.com/meysam81/kustomizations/commit/b30893abbf08d4f6d94feeabce8ca93a8f071d79))
+* **deps:** update pre-commit hook pre-commit/pre-commit-hooks to v6 ([#129](https://github.com/meysam81/kustomizations/issues/129)) ([a2f525c](https://github.com/meysam81/kustomizations/commit/a2f525c69cab90cdfa410d35e97af9e4c6932c77))
+* **deps:** update pre-commit hooks ([#124](https://github.com/meysam81/kustomizations/issues/124)) ([2754e1b](https://github.com/meysam81/kustomizations/commit/2754e1bec45ad7ad0e771a405f8f8b09bb0edebe))
+* **deps:** update toniblyx/prowler docker tag to v5.52.0 ([#79](https://github.com/meysam81/kustomizations/issues/79)) ([087e5bd](https://github.com/meysam81/kustomizations/commit/087e5bd1685013a99fa65c6c834e1271b10ca454))
+* **deps:** update toniblyx/prowler docker tag to v5.54.0 ([#134](https://github.com/meysam81/kustomizations/issues/134)) ([8c02b64](https://github.com/meysam81/kustomizations/commit/8c02b64f7457aa11d5a079cd220dde825e2dd557))
+
+
+### Chores
+
+* **pre-commit:** freeze hooks to commit SHAs ([#121](https://github.com/meysam81/kustomizations/issues/121)) ([4ce3d4c](https://github.com/meysam81/kustomizations/commit/4ce3d4ce75a36ec89c0cefb999c55699d96dc223))
+* **renovate:** take the 3-day digest wait from the shared preset ([#122](https://github.com/meysam81/kustomizations/issues/122)) ([92f79dc](https://github.com/meysam81/kustomizations/commit/92f79dc92cfba7bb3d395b0e1dacedb00fbc393b))
+
+
+### CI
+
+* **pre-commit:** drop check-byte-order-marker, removed in pre-commit-hooks v6 ([#136](https://github.com/meysam81/kustomizations/issues/136)) ([7c497f4](https://github.com/meysam81/kustomizations/commit/7c497f4845b3dc34fc2fe7f8c8c9194a396a6b89))
+
+
+### Documentation
+
+* rewrite the README around an index of the bases, and add CONTRIBUTING and SECURITY ([#131](https://github.com/meysam81/kustomizations/issues/131)) ([00366dc](https://github.com/meysam81/kustomizations/commit/00366dcc709f786079eeba4db8555cd3d969ec98))
+
 ## [2.7.10](https://github.com/meysam81/kustomizations/compare/v2.7.9...v2.7.10) (2026-11-09)
 
 
