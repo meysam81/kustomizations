@@ -3,6 +3,6 @@ resources:
 
 images:
   - name: ghcr.io/meysam81/listings-directory
-    newTag: v1.2.4@sha256:8df55cf509d68a26788272ad29f4e8f3be0d34c4b82ff2a4400c620271e068d8
+    newTag: v1.3.4@sha256:1cf63cc5f36326c6bc9b65c49cd1b0b4ff2a6e572ba3cca825eb7183f4aff520
 
 namespace: default
