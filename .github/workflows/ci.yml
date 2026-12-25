@@ -65,7 +65,7 @@ jobs:
           severity: CRITICAL,HIGH
           trivy-config: trivy.yaml
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: trivy-results.sarif
 
@@ -116,7 +116,7 @@ jobs:
         env:
           NOTATION_KEY: ${{ secrets.NOTATION_SIGNING_KEY }}
       - name: Setup Flux CLI
-        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
         with:
           # renovate: github-releases=fluxcd/flux2
           version: 2.10.2
@@ -175,7 +175,7 @@ jobs:
     steps:
       - id: release-please
         name: Release please
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
 
   # Publishes and signs the tagged tree. Runs on the push to main that merged
   # the release PR, so the cosign identity stays ci.yml@refs/heads/main.
@@ -211,7 +211,7 @@ jobs:
         env:
           NOTATION_KEY: ${{ secrets.NOTATION_SIGNING_KEY }}
       - name: Setup Flux CLI
-        uses: fluxcd/flux2/action@23dcfe98fe672acdf44ecd9c60cbac41b57f5de8 # v2.10.1
+        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
         with:
           # renovate: github-releases=fluxcd/flux2
           version: 2.10.2
